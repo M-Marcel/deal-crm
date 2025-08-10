@@ -1,27 +1,49 @@
 {
-  "name": "deals-crm-nextjs",
-  "version": "0.1.0",
+  "name": "deals-crm-nextjs-turbopack",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev --turbo",
+    "dev:turbo": "next dev --turbo --port 3001",
+    "dev:turbo-debug": "next dev --turbo --show-all",
+    "dev:webpack": "next dev",
+    "dev:compare": "npm run dev:webpack",
     "build": "next build",
+    "build:turbo": "next build --experimental-build-worker",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint --turbo",
+    "lint:fix": "next lint --fix --turbo",
+    "type-check": "tsc --noEmit",
+    "type-check:watch": "tsc --noEmit --watch",
+    "clean": "rm -rf .next out .turbo",
+    "clean:turbo": "rm -rf .next/.turbo",
+    "analyze": "cross-env ANALYZE=true npm run build",
+    "export": "next build",
+    "turbo:info": "next info --turbo"
   },
   "dependencies": {
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "next": "15.4.6"
+    "@tailwindcss/postcss": "^4.1.11",
+    "critters": "^0.0.23",
+    "lucide-react": "^0.263.1",
+    "next": "14.0.4",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
   },
   "devDependencies": {
-    "typescript": "^5",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
-    "eslint": "^9",
-    "eslint-config-next": "15.4.6",
-    "@eslint/eslintrc": "^3"
+    "@next/bundle-analyzer": "^14.0.4",
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "autoprefixer": "^10.4.21",
+    "cross-env": "^7.0.3",
+    "eslint": "^8.55.0",
+    "eslint-config-next": "14.0.4",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.17.0",
+    "npm": ">=9.0.0"
   }
 }

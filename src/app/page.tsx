@@ -1,103 +1,240 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import {
+  DollarSign,
+  Plus,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
+import { useRef, useState } from "react";
+
+import { AddDealForm, DealCard } from "@/components";
+import { useConfetti, useDeals, useDragAndDrop } from "@/hooks";
+import type { Deal, StageId } from "@/types";
+import { STAGES } from "@/utils/constants";
+
+export default function DealsCRMPage() {
+  const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const confettiRef = useRef<HTMLDivElement>(null);
+
+  const { deals, addDeal, updateDealStage, getStatistics } = useDeals();
+  const { confetti, triggerConfetti } = useConfetti();
+  const { handleDragStart, handleDragOver, handleDrop } = useDragAndDrop(
+    (deal: Deal, newStage: StageId) => {
+      updateDealStage(deal.id, newStage);
+      if (newStage === "won") {
+        triggerConfetti();
+      }
+    }
+  );
+
+  const handleAddDeal = (
+    dealData: Omit<Deal, "id" | "stage" | "date">
+  ): void => {
+    addDeal(dealData);
+    setShowAddForm(false);
+  };
+
+  const statistics = getStatistics();
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-6">
+      {/* Confetti Animation */}
+      {confetti.length > 0 && (
+        <div
+          className="fixed inset-0 pointer-events-none z-50"
+          ref={confettiRef}
+        >
+          {confetti.map((piece) => (
+            <div
+              key={piece.id}
+              className="absolute w-2 h-2 animate-confetti"
+              style={{
+                left: `${piece.left}%`,
+                backgroundColor: piece.color,
+                animationDelay: `${piece.delay}s`,
+                animationDuration: `${piece.duration}s`,
+              }}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          ))}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      )}
+
+      {/* Header */}
+      <div className="mb-8">
+        <div className="bg-white rounded-2xl shadow-xl p-6 backdrop-blur-sm bg-opacity-95 mx-4">
+          <div className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Deals CRM
+              </h1>
+              <p className="text-gray-600 mt-2">
+                Manage your sales pipeline with style
+              </p>
+            </div>
+            <button
+              onClick={() => setShowAddForm(true)}
+              className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center gap-2 font-semibold"
+            >
+              <Plus className="w-5 h-5" />
+              Add Deal
+            </button>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-4 text-white">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-blue-100">Total Pipeline</p>
+                  <p className="text-2xl font-bold">
+                    ${statistics.totalValue.toLocaleString()}
+                  </p>
+                </div>
+                <DollarSign className="w-8 h-8 text-blue-200" />
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-4 text-white">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-green-100">Won Deals</p>
+                  <p className="text-2xl font-bold">
+                    ${statistics.wonValue.toLocaleString()}
+                  </p>
+                </div>
+                <TrendingUp className="w-8 h-8 text-green-200" />
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-red-500 to-red-600 rounded-xl p-4 text-white">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-red-100">Lost Deals</p>
+                  <p className="text-2xl font-bold">
+                    ${statistics.lostValue.toLocaleString()}
+                  </p>
+                </div>
+                <TrendingDown className="w-8 h-8 text-red-200" />
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-4 text-white">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-purple-100">Conversion Rate</p>
+                  <p className="text-2xl font-bold">
+                    {statistics.conversionRate.toFixed(1)}%
+                  </p>
+                </div>
+                <Sparkles className="w-8 h-8 text-purple-200" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Kanban Board */}
+      <div className="w-full">
+        <div className="overflow-x-auto pb-6">
+          <div className="flex gap-6 min-w-max px-4">
+            {STAGES.map((stage) => {
+              const stageDeals = deals.filter(
+                (deal) => deal.stage === stage.id
+              );
+              const StageIcon = stage.icon;
+
+              return (
+                <div
+                  key={stage.id}
+                  className="bg-white rounded-2xl shadow-xl p-4 min-h-96 w-80 flex-shrink-0 backdrop-blur-sm bg-opacity-95"
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, stage.id)}
+                >
+                  <div
+                    className={`bg-gradient-to-r ${stage.color} rounded-xl p-4 mb-4 text-white shadow-lg`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <StageIcon className="w-5 h-5" />
+                        <h3 className="font-semibold whitespace-nowrap">
+                          {stage.name}
+                        </h3>
+                      </div>
+                      <span className="bg-white bg-opacity-20 px-2 py-1 rounded-full text-sm font-bold">
+                        {stageDeals.length}
+                      </span>
+                    </div>
+                    <div className="mt-2">
+                      <p className="text-sm opacity-90">
+                        $
+                        {stageDeals
+                          .reduce((sum, deal) => sum + deal.value, 0)
+                          .toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 max-h-96 overflow-y-auto custom-scrollbar">
+                    {stageDeals.map((deal) => (
+                      <DealCard
+                        key={deal.id}
+                        deal={deal}
+                        onDragStart={handleDragStart}
+                        stages={STAGES}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {showAddForm && (
+        <AddDealForm
+          onSubmit={handleAddDeal}
+          onClose={() => setShowAddForm(false)}
+        />
+      )}
+
+      <style jsx>{`
+        @keyframes confetti {
+          0% {
+            transform: translateY(-100vh) rotate(0deg);
+          }
+          100% {
+            transform: translateY(100vh) rotate(720deg);
+          }
+        }
+
+        @keyframes bounce-in {
+          0% {
+            transform: scale(0.3) rotate(-10deg);
+            opacity: 0;
+          }
+          50% {
+            transform: scale(1.05) rotate(2deg);
+          }
+          70% {
+            transform: scale(0.9) rotate(-1deg);
+          }
+          100% {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+          }
+        }
+
+        .animate-confetti {
+          animation: confetti linear forwards;
+        }
+
+        .animate-bounce-in {
+          animation: bounce-in 0.6s ease-out forwards;
+        }
+      `}</style>
     </div>
   );
 }
